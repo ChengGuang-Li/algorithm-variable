@@ -1,0 +1,70 @@
+.quiz-stage .lesson-heading {padding-top:12px}
+.quiz-stage .lesson-heading h1 {font-size:clamp(38px,4vw,54px)}
+.quiz-stage .lesson-heading p {font-size:clamp(20px,1.8vw,24px);margin-top:7px}
+.quiz-stage .scene-area {overflow-y:auto;align-items:flex-start;cursor:default;padding:18px 5px 16px;scrollbar-gutter:stable}
+.exit-quiz {width:min(100%,1120px);margin:auto;display:flex;flex-direction:column;gap:14px}
+.quiz-toolbar {display:flex;justify-content:space-between;align-items:center;gap:16px 30px;flex-wrap:wrap}
+.quiz-instructions {display:flex;flex-direction:column;gap:5px;margin:0;font-size:18px;line-height:1.4;color:#64775a}
+.quiz-instructions strong {color:var(--ink);font-size:21px;font-weight:500}
+.quiz-timer {display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.quiz-time-label {font-size:15px;color:#64775a}
+.quiz-time {font:32px var(--mono);font-variant-numeric:tabular-nums;color:#315e84;min-width:5ch}
+.quiz-timer button {font-size:16px;min-height:42px;padding:8px 14px;background:#eef2e4;border:1px solid #9caa8d;border-radius:4px}
+.quiz-timer .quiz-timer-reset {background:transparent;border-color:transparent;text-decoration:underline;text-underline-offset:3px;padding-inline:6px}
+.quiz-timer.time-up .quiz-time {color:#975134}
+.quiz-flashcard {border:2px solid #9ba98c;border-radius:5px;background:#fffdf2;box-shadow:5px 6px 0 #d9e1cb;overflow:hidden}
+.quiz-card-meta {display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 30px;border-bottom:1px solid #d9dec9;font-size:16px;color:#586b4f}
+.quiz-card-meta span:first-child {font-weight:600}
+.quiz-card-content {padding:20px 36px 18px;min-height:270px}
+.quiz-card-face {animation:quiz-turn .3s cubic-bezier(.22,1,.36,1) both;transform-origin:50% 50%}
+.quiz-side-label {display:inline-block;font:24px var(--hand);color:#84652e;background:#f3dda2;padding:2px 12px;margin-bottom:8px}
+.quiz-card-face h2 {font-size:clamp(26px,2.2vw,34px);line-height:1.3;font-weight:500;max-width:1000px;margin:0 0 16px;text-wrap:pretty}
+.quiz-card-face pre {font:clamp(21px,2.1vw,30px)/1.5 var(--mono);white-space:pre-wrap;overflow-wrap:anywhere;color:#315e84;padding:0 0 0 20px;border-left:2px solid #c8b57e;margin:0 0 14px}
+.quiz-card-face code {font:inherit}
+.quiz-reason {font-size:clamp(18px,1.5vw,21px);line-height:1.5;max-width:980px;margin:0;color:#5c6e51}
+.quiz-card-footer {display:flex;align-items:center;justify-content:space-between;gap:14px;padding:12px 30px;border-top:1px solid #d9dec9;color:#64775a;font-size:17px}
+.quiz-flip {border:1px solid #927c42;border-radius:4px;background:#f3dda2;min-height:44px;padding:10px 22px;font-size:18px;white-space:nowrap}
+.quiz-flip:hover {background:#edcf84}
+.answer-side {background:#f4f7ec;border-color:#7e9670}
+.answer-side .quiz-side-label {background:#dce8cd;color:#42653b}
+.quiz-bottom-line {display:flex;justify-content:space-between;align-items:flex-start;gap:12px 24px}
+.quiz-activity-status {font-size:16px;line-height:1.5;margin:0;color:#586e50}
+.quiz-teacher-notes {max-width:470px;font-size:15px;line-height:1.5;color:#586e50}
+.quiz-teacher-notes summary {cursor:pointer;white-space:nowrap;text-decoration:underline;text-underline-offset:3px;min-height:30px}
+.quiz-teacher-notes summary:focus-visible {outline:3px solid #3f7295;outline-offset:4px}
+.quiz-teacher-notes p {margin:8px 0 0}
+@keyframes quiz-turn {from {opacity:.2;transform:perspective(1200px) rotateY(-16deg)}to {opacity:1;transform:perspective(1200px) rotateY(0deg)}}
+@media(max-height:800px) and (min-width:651px) {
+  .quiz-stage .lesson-heading {padding-top:10px}
+  .quiz-stage .scene-area {padding-top:12px}
+  .exit-quiz {gap:12px}
+  .quiz-card-meta {padding:10px 24px}
+  .quiz-card-content {min-height:240px;padding:18px 28px}
+  .quiz-card-face h2 {font-size:29px;margin-bottom:14px}
+  .quiz-card-face pre {font-size:26px;margin-bottom:12px}
+  .quiz-reason {font-size:19px}
+  .quiz-card-footer {padding:10px 24px}
+  .quiz-side-label {margin-bottom:8px}
+}
+@media(max-width:650px) {
+  .quiz-stage .lesson-heading {padding-top:14px}
+  .quiz-stage .lesson-heading h1 {font-size:36px}
+  .quiz-stage .lesson-heading p {font-size:18px;max-width:none}
+  .quiz-stage .scene-area {padding:14px 5px 18px}
+  .exit-quiz {gap:15px}
+  .quiz-toolbar {gap:12px}
+  .quiz-instructions {font-size:16px}
+  .quiz-instructions strong {font-size:19px}
+  .quiz-timer {gap:8px}
+  .quiz-time {font-size:28px}
+  .quiz-time-label {font-size:14px}
+  .quiz-timer button {font-size:14px;padding-inline:10px}
+  .quiz-card-meta {padding:12px 16px;font-size:14px;flex-wrap:wrap;gap:5px}
+  .quiz-card-content {min-height:280px;padding:20px 18px}
+  .quiz-card-face h2 {font-size:25px;margin-bottom:18px}
+  .quiz-card-face pre {font-size:20px;padding-left:12px}
+  .quiz-reason {font-size:18px}
+  .quiz-card-footer {padding:12px 16px;align-items:flex-start;flex-direction:column;font-size:16px}
+  .quiz-flip {width:100%}
+  .quiz-bottom-line {flex-direction:column;gap:12px}
+}

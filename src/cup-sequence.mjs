@@ -24,7 +24,10 @@ export const stages = [
   {title:'Stored information, put to work.',caption:'The receipt uses the name and price we remembered.',drink:'cola',shop:4,next:'Assign a String'},
   {title:'Assign a String.',caption:'Build a statement for the chocolate’s name.',drink:'cola',assignment:'name',next:'Assign an Integer'},
   {title:'Assign an Integer.',caption:'Build a statement for the chocolate’s price.',drink:'cola',assignment:'price',next:'Variable naming rules'},
-  {title:'JavaScript variable names',caption:'Choose a meaningful name. Avoid reserved words.',drink:'cola',keywords:true,next:'Choose another chocolate'},
+  {title:'JavaScript variable names',caption:'Choose a meaningful name. Avoid reserved words.',drink:'cola',keywords:true,next:'Start the exit ticket'},
+  {title:'Exit ticket · 1 of 3',caption:'Write your answer before flipping the card.',drink:'cola',quiz:0,next:'Next question'},
+  {title:'Exit ticket · 2 of 3',caption:'Write your answer before flipping the card.',drink:'cola',quiz:1,next:'Last question'},
+  {title:'Exit ticket · 3 of 3',caption:'Write your answer before flipping the card.',drink:'cola',quiz:2,next:'Finish exit ticket'},
 ];
 
 export const motionDurations = {drain:1000, pour:1900};
