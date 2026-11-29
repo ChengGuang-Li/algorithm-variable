@@ -1,0 +1,25 @@
+/* One resolved preference controls both CSS effects and the JS sequence. */
+.cup-lesson[data-motion="reduced"] *,
+.cup-lesson[data-motion="reduced"] *::before,
+.cup-lesson[data-motion="reduced"] *::after {
+  animation: none !important;
+  transition: none !important;
+}
+
+.cup-lesson[data-motion="reduced"] :is(.source-flight, .top-stream, .inner-stream, .out-stream, .assigning-value) {
+  display: none;
+}
+
+.lesson-tools {display:flex;align-items:center;justify-content:flex-end;flex-wrap:wrap;gap:10px 16px;letter-spacing:0;font-weight:400}
+.motion-control {display:flex;align-items:center;gap:8px;font-size:14px}
+.motion-control select {font:inherit;color:var(--ink);background:#fffef8;border:1px solid #9caa8d;border-radius:4px;padding:6px 8px;cursor:pointer;max-width:180px}
+.motion-control select:focus-visible {outline:3px solid #3f7295;outline-offset:3px}
+.replay-button {font-size:14px;background:#eef2e4;border:1px solid #9caa8d;border-radius:4px;padding:7px 12px;white-space:nowrap}
+.replay-button:not(:disabled):hover {background:#e0e9d3}
+@media(max-width:650px) {
+  .lesson-top {flex-wrap:wrap;gap:10px}
+  .lesson-tools {order:3;flex-basis:100%;justify-content:space-between;gap:8px}
+  .motion-control {font-size:14px}
+  .motion-control select {max-width:170px}
+  .replay-button {padding:6px 10px}
+}

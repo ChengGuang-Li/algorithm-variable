@@ -1,10 +1,12 @@
 import React,{useEffect,useId,useRef,useState} from 'react';
-import {drinks,stages,transitionPlan} from './cup-sequence.mjs';
+import {drinks,stages,transitionPlan,motionDurations} from './cup-sequence.mjs';
 import './cup-lesson.css';
 import NamingReference from './NamingReference.jsx';
 import AssignmentLesson from './AssignmentLesson.jsx';
 import {lastReveal,revealActions} from './assignment.mjs';
 import ChocolateLesson,{CodeBridge,TypeLesson} from './ChocolateLesson.jsx';
+import useMotionPreference from './useMotionPreference.jsx';
+import './motion.css';
 
 function SmallIcon({name}){
   return <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={name==='reset'?'M4 8a8 8 0 1 1-1 8 M4 3v6h6':name==='fullscreen'?'M3 9V3h6 M15 3h6v6 M21 15v6h-6 M9 21H3v-6':'M15 5l-7 7 7 7'}/></svg>
@@ -54,20 +56,26 @@ function CupPicture({stage,liquid,phase,motionKey,valueVisible}){
 }
 
 export default function CupLesson(){
+  const {preference,reduced,changePreference}=useMotionPreference();
+  const [sceneReplay,setSceneReplay]=useState(0);
   const [step,setStep]=useState(0),[choice,setChoice]=useState('cola'),[cycle,setCycle]=useState(0),[phase,setPhase]=useState('idle'),[liquid,setLiquid]=useState(null),[motionKey,setMotionKey]=useState(0),[full,setFull]=useState(false),[selected,setSelected]=useState(null),[reveal,setReveal]=useState(0);
   const current=useRef(null),busy=useRef(false),stepRef=useRef(0),root=useRef(null),replay=useRef(false);
   const stage=stages[step],target=(stage.review||stage.bridge||stage.shop!==undefined||stage.types!==undefined||stage.assignment||stage.keywords)?choice:stage.drink,animating=phase!=='idle',valueVisible=stage.value&&liquid!==null&&!animating;
+  const cupStage=!stage.bridge&&stage.shop===undefined&&stage.types===undefined&&!stage.assignment&&!stage.keywords;
+  const canReplay=(cupStage&&Boolean(target))||stage.shop===4||(stage.assignment&&(reveal===6||reveal===9));
   useEffect(()=>{
-    let cancelled=false;const timers=[];const reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    function later(fn,ms){const timer=setTimeout(()=>{if(!cancelled)fn()},reduced?0:ms);timers.push(timer)}
+    let cancelled=false;const timers=[];
+    function later(fn,ms){const timer=setTimeout(()=>{if(!cancelled)fn()},ms);timers.push(timer)}
     function finish(value){current.current=value;setLiquid(value);setPhase('idle');busy.current=false}
     if(stepRef.current===0){finish(null);return()=>{cancelled=true}}
+    if(reduced){replay.current=false;finish(target);return()=>{cancelled=true}}
     const plan=transitionPlan(current.current,target,{replay:replay.current});replay.current=false;
     if(!plan.length){finish(target);return()=>{cancelled=true}}
     busy.current=true;
     function run(i){if(i===plan.length){finish(target);return}const action=plan[i];setLiquid(action.drink);setPhase(action.kind==='drain'?'draining':'pouring');setMotionKey(k=>k+1);later(()=>{if(action.kind==='drain'){current.current=null;setLiquid(null)}else current.current=action.drink;run(i+1)},action.duration)}
     run(0);return()=>{cancelled=true;timers.forEach(clearTimeout)};
-  },[target,cycle]);
+  },[target,cycle,reduced]);
+  function replayAnimation(){if(busy.current||reduced||!canReplay)return;if(cupStage){replay.current=true;busy.current=true;setCycle(k=>k+1)}else setSceneReplay(k=>k+1)}
   function go(index){if(busy.current)return;const next=Math.max(0,Math.min(stages.length-1,index));if(next===stepRef.current)return;const nextStage=stages[next];const nextTarget=(nextStage.review||nextStage.bridge||nextStage.shop!==undefined||nextStage.types!==undefined||nextStage.assignment||nextStage.keywords)?choice:nextStage.drink;if(nextTarget!==current.current)busy.current=true;stepRef.current=next;setReveal(0);setStep(next)}
   function restart(){busy.current=false;replay.current=false;stepRef.current=0;setStep(0);setChoice('cola');setSelected(null);setReveal(0);setCycle(k=>k+1)}
   const needsResponse=stage.shop===0&&!selected;
@@ -76,14 +84,14 @@ export default function CupLesson(){
   function back(){if(busy.current)return;if(stage.assignment&&reveal>0)setReveal(r=>r-1);else go(stepRef.current-1)}
   function retryCheckout(){if(busy.current)return;setSelected(null);go(stages.findIndex(s=>s.shop===0))}
   function choose(key){if(busy.current)return;replay.current=key===choice;busy.current=true;setChoice(key);setCycle(k=>k+1)}
-  useEffect(()=>{function key(e){if(e.altKey||e.ctrlKey||e.metaKey||e.repeat)return;if(e.key==='ArrowRight'){e.preventDefault();advance()}else if(e.key==='ArrowLeft'){e.preventDefault();back()}else if((e.code==='Space'||e.key===' ')&&!e.target.closest('button')){e.preventDefault();advance()}else if(e.key==='Home'){e.preventDefault();restart()}}document.addEventListener('keydown',key);return()=>document.removeEventListener('keydown',key)},[step,choice,selected,reveal]);
+  useEffect(()=>{function key(e){if(e.altKey||e.ctrlKey||e.metaKey||e.repeat||e.target.closest('button,a,input,select,textarea,[contenteditable="true"]'))return;if(e.key==='ArrowRight'){e.preventDefault();advance()}else if(e.key==='ArrowLeft'){e.preventDefault();back()}else if(e.code==='Space'||e.key===' '){e.preventDefault();advance()}else if(e.key==='Home'){e.preventDefault();restart()}}document.addEventListener('keydown',key);return()=>document.removeEventListener('keydown',key)},[step,choice,selected,reveal]);
   useEffect(()=>{function change(){setFull(Boolean(document.fullscreenElement))}document.addEventListener('fullscreenchange',change);return()=>document.removeEventListener('fullscreenchange',change)},[]);
   async function fullscreen(){try{if(document.fullscreenElement)await document.exitFullscreen();else await root.current.requestFullscreen()}catch{}}
-  return <div className="cup-lesson" ref={root}>
-    <main className={`lesson-stage step-${step} ${stage.review?'review-stage':''} ${stage.shop!==undefined||stage.types!==undefined?'shop-stage':''} ${stage.bridge?'bridge-stage':''} ${stage.assignment?'assignment-stage':''} ${stage.keywords?'naming-stage':''}`} onClick={e=>{if(!e.target.closest('button,a,input'))advance()}} aria-busy={animating}>
-      <header className="lesson-top"><span>CT 14.2</span><span className="step-indicator" aria-label={`Step ${step+1} of ${stages.length}`}>{step+1} <span>/ {stages.length}</span></span></header>
+  return <div className="cup-lesson" ref={root} data-motion={reduced?'reduced':'full'} style={{'--pour-duration':`${motionDurations.pour}ms`,'--drain-duration':`${motionDurations.drain}ms`}}>
+    <main className={`lesson-stage step-${step} ${stage.review?'review-stage':''} ${stage.shop!==undefined||stage.types!==undefined?'shop-stage':''} ${stage.bridge?'bridge-stage':''} ${stage.assignment?'assignment-stage':''} ${stage.keywords?'naming-stage':''}`} onClick={e=>{if(!e.target.closest('button,a,input,select,label,textarea'))advance()}} aria-busy={animating}>
+      <header className="lesson-top"><span>CT 14.2</span><div className="lesson-tools"><label className="motion-control">Animations<select aria-label="Animation setting" value={preference} onChange={e=>changePreference(e.target.value)}><option value="full">On</option><option value="reduced">Off</option></select></label>{canReplay&&<button className="replay-button" onClick={replayAnimation} disabled={animating||reduced}>Replay animation</button>}</div><span className="step-indicator" aria-label={`Step ${step+1} of ${stages.length}`}>{step+1} <span>/ {stages.length}</span></span></header>
       <div className="lesson-heading" key={step}><h1>{stage.title}</h1><p>{stage.caption}</p></div>
-      <div className="scene-area">{stage.keywords?<NamingReference/>:stage.assignment?<AssignmentLesson kind={stage.assignment} selected={selected} reveal={reveal}/>:stage.types!==undefined?<TypeLesson step={stage.types}/>:stage.shop!==undefined?<ChocolateLesson step={stage.shop} selected={selected} onSelect={setSelected} onRetry={retryCheckout}/>:stage.bridge?<CodeBridge drink={drinks[choice].name}/>:<CupPicture stage={stage} liquid={liquid} phase={phase} motionKey={motionKey} valueVisible={valueVisible}/>}
+      <div className="scene-area" key={`scene-${sceneReplay}`}>{stage.keywords?<NamingReference/>:stage.assignment?<AssignmentLesson kind={stage.assignment} selected={selected} reveal={reveal}/>:stage.types!==undefined?<TypeLesson step={stage.types}/>:stage.shop!==undefined?<ChocolateLesson step={stage.shop} selected={selected} onSelect={setSelected} onRetry={retryCheckout}/>:stage.bridge?<CodeBridge drink={drinks[choice].name}/>:<CupPicture stage={stage} liquid={liquid} phase={phase} motionKey={motionKey} valueVisible={valueVisible}/>}
         {stage.review&&!animating&&<div className="drink-picker" role="group" aria-label="Try a different value">{Object.entries(drinks).map(([key,d])=><button key={key} className={choice===key?'selected':''} aria-pressed={choice===key} onClick={()=>choose(key)}><span className={`drink-swatch ${key}`} aria-hidden="true"/>{d.label}</button>)}</div>}
       </div>
       <div className="stage-live" role="status" aria-live="polite">{animating?phase==='pouring'?`Pouring ${drinks[liquid]?.name}.`:'Emptying the cup.':stage.review?`The variable myDrink currently holds ${drinks[liquid]?.name}.`:step===3?'The contents are the value: water.':''}</div>

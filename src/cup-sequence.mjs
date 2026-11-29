@@ -27,11 +27,13 @@ export const stages = [
   {title:'JavaScript variable names',caption:'Choose a meaningful name. Avoid reserved words.',drink:'cola',keywords:true,next:'Choose another chocolate'},
 ];
 
+export const motionDurations = {drain:1000, pour:1900};
+
 export function transitionPlan(from,to,{replay=false}={}) {
   for (const key of [from,to]) if (key!==null&&!Object.hasOwn(drinks,key)) throw new Error('Unknown drink.');
   if (from===to&&!replay) return [];
   const plan=[];
-  if(from!==null) plan.push({kind:'drain',drink:from,duration:1000});
-  if(to!==null) plan.push({kind:'pour',drink:to,duration:1900});
+  if(from!==null) plan.push({kind:'drain',drink:from,duration:motionDurations.drain});
+  if(to!==null) plan.push({kind:'pour',drink:to,duration:motionDurations.pour});
   return plan;
 }
